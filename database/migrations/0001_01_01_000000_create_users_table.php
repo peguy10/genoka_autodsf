@@ -17,6 +17,13 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            //role enum (enterprise user admin) with default 'user'
+            $table->enum('role', ['enterprise', 'user', 'admin'])->default('user')->comment('Role of the user: enterprise, user, admin');
+            $table->string('regime_fiscal')->nullable()->comment('Fiscal regime of the user');
+            $table->string('NIU')->nullable()->comment('Unique Identification Number');
+            $table->string('address')->nullable()->comment('Address of the user');
+            $table->string('phone')->nullable()->comment('Phone number of the user');
+            $table->string('type_of_person')->nullable()->comment('Type of person: individual or company');
             $table->rememberToken();
             $table->timestamps();
         });

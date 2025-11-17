@@ -21,7 +21,23 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'regime_fiscal',
+        'NIU',
+        'address',
+        'phone',
+        'type_of_person',
     ];
+
+    public function declarations()
+    {
+        return $this->hasMany(Declaration::class);
+    }
+
+    public function dataAccount()
+    {
+        return $this->hasOne(DataAccount::class);
+    }
 
     /**
      * The attributes that should be hidden for serialization.
