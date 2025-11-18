@@ -12,7 +12,7 @@ class DeclarationController extends Controller
      */
     public function index()
     {
-        //
+        return view('declaration.index');
     }
 
     /**
@@ -20,7 +20,7 @@ class DeclarationController extends Controller
      */
     public function create()
     {
-        //
+        return view('declaration.create');
     }
 
     /**

@@ -17,4 +17,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+//route declaration
+Route::resource('declarations', App\Http\Controllers\DeclarationController::class)->middleware('auth');
+
+//route audit ai
+Route::resource('audit-ai', App\Http\Controllers\AuditAIController::class)->middleware('auth');
+
+//show profile account no controller needed
+Route::get('/account', function () {
+    return view('account.show');
+})->middleware('auth')->name('account.show');
 require __DIR__.'/auth.php';

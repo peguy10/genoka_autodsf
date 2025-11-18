@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoDSF - Synchronisation Genuka</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+        .app-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%); color: white; padding: 20px 0; position: fixed; height: 100vh; }
+        .sidebar-header { padding: 0 20px 30px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo { font-size: 28px; font-weight: bold; }
+        .nav-menu { margin-top: 20px; }
+        .nav-item { padding: 12px 20px; display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.7); text-decoration: none; transition: all 0.3s ease; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-left: 3px solid #667eea; }
+        .main-content { flex: 1; margin-left: 260px; }
+        .content-area { padding: 40px; max-width: 1100px; }
+        .page-title { font-size: 32px; color: #1a202c; margin-bottom: 30px; }
+        .config-card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .card-title { font-size: 20px; font-weight: 600; color: #1a202c; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 600; font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border-color 0.3s ease; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .toggle-switch { position: relative; width: 60px; height: 30px; }
+        .toggle-switch input { display: none; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; border-radius: 30px; transition: .4s; }
+        .toggle-slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 4px; bottom: 4px; background-color: white; border-radius: 50%; transition: .4s; }
+        .toggle-switch input:checked + .toggle-slider { background-color: #667eea; }
+        .toggle-switch input:checked + .toggle-slider:before { transform: translateX(30px); }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+        .checkbox-group input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; }
+        .btn { padding: 12px 24px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; text-decoration: none; display: inline-block; font-size: 14px; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
+        .btn-secondary { background: white; color: #667eea; border: 2px solid #667eea; }
+        .btn-secondary:hover { background: #667eea; color: white; }
+        .sync-status { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        .status-header { display: flex; align-items: center; gap: 15px; padding: 20px; background: #d1fae5; border-radius: 10px; margin-bottom: 20px; }
+        .status-icon { font-size: 40px; }
+        .status-content h3 { color: #059669; font-size: 18px; margin-bottom: 5px; }
+        .status-content p { color: #047857; font-size: 14px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .stat-item { padding: 20px; background: #f8f9fa; border-radius: 10px; text-align: center; }
+        .stat-label { font-size: 13px; color: #666; margin-bottom: 8px; font-weight: 600; }
+        .stat-value { font-size: 28px; font-weight: bold; color: #1a202c; }
+        .stat-subtext { font-size: 12px; color: #059669; margin-top: 5px; }
+        .history-table { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f8f9fa; }
+        th { padding: 12px; text-align: left; font-weight: 600; color: #666; font-size: 14px; border-bottom: 2px solid #e0e0e0; }
+        td { padding: 15px 12px; border-bottom: 1px solid #f0f0f0; }
+        .sync-badge { padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .sync-success { background: #d1fae5; color: #059669; }
+        .sync-partial { background: #fef3c7; color: #d97706; }
+        .sync-failed { background: #fee2e2; color: #dc2626; }
+        .progress-bar { width: 100%; height: 8px; background: #e5e7eb; border-radius: 10px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s ease; }
+        .back-link { position: fixed; bottom: 20px; right: 20px; background: white; color: #667eea; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">🏢 AutoDSF</div>
+            </div>
+           
+            <nav class="nav-menu">
+                <a href="dashboard.html" class="nav-item">📊 Tableau de Bord</a>
+                <a href="declarations-list.html" class="nav-item">📄 Déclarations</a>
+                <a href="#" class="nav-item active">🔍 Audit</a>
+                <a href="#" class="nav-item">💰 Paiements</a>
+                <a href="#" class="nav-item">📁 Documents</a>
+                <a href="genuka-sync.html" class="nav-item">🔄 Genuka Sync</a>
+                <a href="#" class="nav-item">👥 Utilisateurs</a>
+                <a href="settings.html" class="nav-item">⚙️ Paramètres</a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <div class="content-area">
+                <h1 class="page-title">🔄 Synchronisation Genuka API</h1>
+                
+                <div class="config-card">
+                    <h2 class="card-title">⚙️ Configuration</h2>
+                    
+                    <div class="form-group">
+                        <label>Clé API Genuka</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="password" value="gk_live_7x9mK2pLqR4sN8vB3wT6yU1eF5hJ" style="flex: 1;">
+                            <button class="btn btn-secondary">Tester</button>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                        <label style="margin: 0; font-weight: 600;">Synchronisation Automatique</label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span style="color: #059669; font-size: 14px;">✓ Activée</span>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Fréquence</label>
+                            <select>
+                                <option>Quotidien</option>
+                                <option>Toutes les 12 heures</option>
+                                <option>Toutes les 6 heures</option>
+                                <option>Hebdomadaire</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Heure de Synchronisation</label>
+                            <input type="time" value="02:00">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary">Enregistrer la Configuration</button>
+                </div>
+                
+                <div class="config-card">
+                    <h2 class="card-title">🔄 Synchronisation Manuelle</h2>
+                    
+                    <div class="form-group">
+                        <label>Sélectionner les données à synchroniser</label>
+                        <div style="display: flex; gap: 30px; margin-top: 10px;">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="invoices" checked>
+                                <label for="invoices">Factures</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="sales" checked>
+                                <label for="sales">Ventes</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="customers" checked>
+                                <label for="customers">Clients</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date de Début</label>
+                            <input type="date" value="2024-01-01">
+                        </div>
+                        <div class="form-group">
+                            <label>Date de Fin</label>
+                            <input type="date" value="2024-03-31">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-primary" style="display: flex; align-items: center; gap: 10px;">
+                        <span>🔄</span>
+                        <span>Lancer la Synchronisation</span>
+                    </button>
+                </div>
+                
+                <div class="sync-status">
+                    <h2 class="card-title">📈 Dernière Synchronisation</h2>
+                    
+                    <div class="status-header">
+                        <span class="status-icon">✓</span>
+                        <div class="status-content">
+                            <h3>Synchronisation Réussie</h3>
+                            <p>20 Mars 2024 à 02:00 - Durée: 2 min 34 sec</p>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Factures</div>
+                            <div class="stat-value">150</div>
+                            <div class="stat-subtext">✓ 100% traitées</div>
+                            <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Ventes</div>
+                            <div class="stat-value">448</div>
+                            <div class="stat-subtext" style="color: #d97706;">⚠️ 2 échouées</div>
+                            <div class="progress-bar"><div class="progress-fill" style="width: 99.5%; background: #f59e0b;"></div></div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Clients</div>
+                            <div class="stat-value">75</div>
+                            <div class="stat-subtext">✓ 100% traités</div>
+                            <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-secondary" style="margin-top: 20px;">Voir le Rapport Complet</button>
+                </div>
+                
+                <div class="history-table">
+                    <h2 class="card-title">📜 Historique des Synchronisations</h2>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date & Heure</th>
+                                <th>Type</th>
+                                <th>Statut</th>
+                                <th>Enregistrements</th>
+                                <th>Durée</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>20/03/2024 02:00</strong></td>
+                                <td>Automatique</td>
+                                <td><span class="sync-badge sync-success">✓ Réussie</span></td>
+                                <td>673 enr.</td>
+                                <td>2m 34s</td>
+                                <td><button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Détails</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>19/03/2024 02:00</strong></td>
+                                <td>Automatique</td>
+                                <td><span class="sync-badge sync-success">✓ Réussie</span></td>
+                                <td>645 enr.</td>
+                                <td>2m 18s</td>
+                                <td><button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Détails</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>18/03/2024 02:00</strong></td>
+                                <td>Automatique</td>
+                                <td><span class="sync-badge sync-partial">⚠️ Partielle</span></td>
+                                <td>651/660 enr.</td>
+                                <td>2m 45s</td>
+                                <td><button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Détails</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>17/03/2024 02:00</strong></td>
+                                <td>Automatique</td>
+                                <td><span class="sync-badge sync-success">✓ Réussie</span></td>
+                                <td>620 enr.</td>
+                                <td>2m 12s</td>
+                                <td><button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Détails</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>16/03/2024 02:00</strong></td>
+                                <td>Automatique</td>
+                                <td><span class="sync-badge sync-failed">❌ Échouée</span></td>
+                                <td>0 enr.</td>
+                                <td>--</td>
+                                <td><button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Voir Erreur</button></td>
+                            </tr>
+                            <tr>
+                                <td><strong>15/03/2024 14:20</strong></td>
+                                <td>Manuelle</td>
+                                <td><span class="sync-badge sync-success">✓ Réussie</span></td>
+                                <td>580 enr.</td>
+                                <td>2m 28s</td>
+                                <td><button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">Détails</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <a href="index.html" class="back-link">← Index</a>
+</body>
+</html>

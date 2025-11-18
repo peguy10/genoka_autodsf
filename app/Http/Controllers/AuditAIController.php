@@ -12,7 +12,7 @@ class AuditAIController extends Controller
      */
     public function index()
     {
-        //
+       return view('audit.index');
     }
 
     /**
