@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AutoDSF - Liste des Déclarations</title>
     @include('admin_style.declarationcss')
 </head>
+
 <body>
     <div class="app-container">
         <aside class="sidebar">
             <div class="sidebar-header">
                 <div class="logo">🏢 AutoDSF</div>
             </div>
-
             @include('layouts.nav')
         </aside>
 
@@ -21,163 +22,188 @@
                 <div class="page-header">
                     <h1 class="page-title">📄 Déclarations Fiscales</h1>
                     <div class="action-bar">
-                        <button class="btn-secondary">🔽 Exporter</button>
+                        <button class="btn-secondary" onclick="exportDeclarations()">🔽 Exporter</button>
                         <a href="{{ route('declarations.create') }}" class="btn-primary">+ Nouvelle Déclaration</a>
                     </div>
                 </div>
 
-                <div class="filters-bar">
-                    <div class="filter-group">
-                        <label>Type</label>
-                        <select>
-                            <option>Tous les types</option>
-                            <option>DSF</option>
-                            <option>TVA</option>
-                            <option>IS</option>
-                        </select>
+                {{-- Messages --}}
+                @if (session('success'))
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✓</span>
+                        <div>{{ session('success') }}</div>
                     </div>
-                    <div class="filter-group">
-                        <label>Statut</label>
-                        <select>
-                            <option>Tous les statuts</option>
-                            <option>Brouillon</option>
-                            <option>Validée</option>
-                            <option>Soumise</option>
-                            <option>Acceptée</option>
-                            <option>Rejetée</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label>Année</label>
-                        <select>
-                            <option>2024</option>
-                            <option>2023</option>
-                            <option>2022</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <label>Période</label>
-                        <select>
-                            <option>Toutes les périodes</option>
-                            <option>Q1</option>
-                            <option>Q2</option>
-                            <option>Q3</option>
-                            <option>Q4</option>
-                        </select>
-                    </div>
-                </div>
+                @endif
 
+                @if (session('error'))
+                    <div class="alert alert-danger">
+                        <span class="alert-icon">✗</span>
+                        <div>{{ session('error') }}</div>
+                    </div>
+                @endif
+
+                <!-- Filtres -->
+                <form method="GET" action="{{ route('declarations.index') }}" id="filterForm">
+                    <div class="filters-bar">
+                        <div class="filter-group">
+                            <label for="type">Type</label>
+                            <select name="type" id="type" onchange="this.form.submit()">
+                                <option value="">Tous les types</option>
+                                @foreach (['dsf' => 'DSF', 'tva' => 'TVA', 'is' => 'IS'] as $value => $label)
+                                    <option value="{{ $value }}"
+                                        {{ request('type') == $value ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="status">Statut</label>
+                            <select name="status" id="status" onchange="this.form.submit()">
+                                <option value="">Tous les statuts</option>
+                                @foreach ([
+        'draft' => 'Brouillon',
+        'validated' => 'Validée',
+        'submitted' => 'Soumise',
+        'accepted' => 'Acceptée',
+        'rejected' => 'Rejetée',
+    ] as $value => $label)
+                                    <option value="{{ $value }}"
+                                        {{ request('status') == $value ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="year">Année</label>
+                            <select name="year" id="year" onchange="this.form.submit()">
+                                <option value="">Toutes les années</option>
+                                @foreach (range(date('Y'), date('Y') - 3) as $year)
+                                    <option value="{{ $year }}"
+                                        {{ request('year') == $year ? 'selected' : '' }}>
+                                        {{ $year }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="period">Période</label>
+                            <select name="period" id="period" onchange="this.form.submit()">
+                                <option value="">Toutes les périodes</option>
+                                @foreach (['Q1', 'Q2', 'Q3', 'Q4'] as $p)
+                                    <option value="{{ $p }}"
+                                        {{ request('period') == $p ? 'selected' : '' }}>
+                                        {{ $p }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Tableau des déclarations -->
                 <div class="declarations-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Type</th>
-                                <th>Année</th>
-                                <th>Période</th>
-                                <th>Statut</th>
-                                <th>Date Création</th>
-                                <th>Montant Taxe</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>DSF</strong></td>
-                                <td>2024</td>
-                                <td>Q1</td>
-                                <td><span class="status-badge status-validated">✓ Validée</span></td>
-                                <td>15/03/2024</td>
-                                <td><strong>25,000 €</strong></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <a href="declaration-detail.html" class="action-btn">👁️ Voir</a>
-                                        <button class="action-btn">📄 PDF</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>DSF</strong></td>
-                                <td>2024</td>
-                                <td>Q2</td>
-                                <td><span class="status-badge status-draft">📝 Brouillon</span></td>
-                                <td>01/04/2024</td>
-                                <td>--</td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <a href="{{ route('declarations.create') }}" class="action-btn">✏️ Modifier</a>
-                                        <button class="action-btn">🗑️ Suppr.</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>DSF</strong></td>
-                                <td>2023</td>
-                                <td>Q4</td>
-                                <td><span class="status-badge status-submitted">📤 Soumise</span></td>
-                                <td>10/01/2024</td>
-                                <td><strong>24,000 €</strong></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <a href="declaration-detail.html" class="action-btn">👁️ Voir</a>
-                                        <button class="action-btn">📄 PDF</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>DSF</strong></td>
-                                <td>2023</td>
-                                <td>Q3</td>
-                                <td><span class="status-badge status-accepted">✓ Acceptée</span></td>
-                                <td>20/10/2023</td>
-                                <td><strong>22,500 €</strong></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <a href="declaration-detail.html" class="action-btn">👁️ Voir</a>
-                                        <button class="action-btn">📄 PDF</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>DSF</strong></td>
-                                <td>2023</td>
-                                <td>Q2</td>
-                                <td><span class="status-badge status-accepted">✓ Acceptée</span></td>
-                                <td>15/07/2023</td>
-                                <td><strong>21,800 €</strong></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <a href="declaration-detail.html" class="action-btn">👁️ Voir</a>
-                                        <button class="action-btn">📄 PDF</button>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td><strong>DSF</strong></td>
-                                <td>2023</td>
-                                <td>Q1</td>
-                                <td><span class="status-badge status-rejected">❌ Rejetée</span></td>
-                                <td>18/04/2023</td>
-                                <td><strong>20,300 €</strong></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <a href="declaration-detail.html" class="action-btn">👁️ Voir</a>
-                                        <button class="action-btn">🔄 Corriger</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                    @if ($declarations->isEmpty())
+                        <div class="empty-state">
+                            <div class="empty-icon">📄</div>
+                            <h3>Aucune déclaration trouvée</h3>
+                            <p>Commencez par créer votre première déclaration fiscale.</p>
+                            <a href="{{ route('declarations.create') }}" class="btn-primary">+ Nouvelle Déclaration</a>
+                        </div>
+                    @else
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Année</th>
+                                    <th>Période</th>
+                                    <th>Statut</th>
+                                    <th>Date Création</th>
+                                    <th>Montant Taxe</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($declarations as $declaration)
+                                    <tr>
+                                        <td><strong>{{ strtoupper($declaration->declaration_type) }}</strong></td>
+                                        <td>{{ $declaration->fiscal_year }}</td>
+                                        <td>{{ $declaration->period }}</td>
+                                        <td>
+                                            <span class="status-badge status-{{ $declaration->status }}">
+                                                {!! $declaration->getStatusIcon() !!}
+                                                {{ $declaration->getStatusLabel() }}
+                                            </span>
+                                        </td>
+                                        <td>{{ $declaration->created_at->format('d/m/Y') }}</td>
+                                        <td>
+                                            <strong>
+                                                @if ($declaration->tax_amount)
+                                                    {{ number_format($declaration->tax_amount, 2) }} FCFA
+                                                @else
+                                                    --
+                                                @endif
+                                            </strong>
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <a href="{{ route('declarations.show', $declaration) }}"
+                                                    class="action-btn" title="Voir">
+                                                    👁️ Voir
+                                                </a>
 
-                <div class="pagination">
-                    <button>← Précédent</button>
-                    <span class="page-info">Page 1 sur 3</span>
-                    <button>Suivant →</button>
+                                                @if ($declaration->isEditable())
+                                                    <a href="{{ route('declarations.edit', $declaration) }}"
+                                                        class="action-btn" title="Modifier">
+                                                        ✏️ Modifier
+                                                    </a>
+                                                @endif
+
+                                                @if ($declaration->status === 'draft')
+                                                    <form action="{{ route('declarations.destroy', $declaration) }}"
+                                                        method="POST" style="display: inline;"
+                                                        onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette déclaration ?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="action-btn" title="Supprimer">
+                                                            🗑️ Suppr.
+                                                        </button>
+                                                    </form>
+                                                @endif
+
+                                                @if ($declaration->canBeSubmitted())
+                                                    <form action="{{ route('declarations.submit', $declaration) }}"
+                                                        method="POST" style="display: inline;"
+                                                        onsubmit="return confirm('Une fois soumise, la déclaration ne pourra plus être modifiée. Continuer ?');">
+                                                        @csrf
+                                                        <button type="submit" class="action-btn btn-success"
+                                                            title="Soumettre">
+                                                            📤 Soumettre
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+
+                        <!-- Pagination -->
+                        {{ $declarations->appends($filters)->links() }}
+                    @endif
                 </div>
             </div>
         </main>
     </div>
 
-    <a href="index.html" class="back-link">← Index</a>
+    <script>
+        function exportDeclarations() {
+            // Simple redirection vers une route temporaire
+            window.location.href = "{{ route('declarations.export') }}";
+        }
+    </script>
 </body>
+
 </html>

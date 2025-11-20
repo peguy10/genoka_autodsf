@@ -20,226 +20,327 @@
                 <h1 class="page-title">✏️ Nouvelle Déclaration Fiscale</h1>
                 <p class="page-subtitle">Suivez les étapes pour créer votre déclaration DSF</p>
 
-                <div class="wizard-container">
-                    <div class="wizard-header">
-                        <div class="wizard-steps">
-                            <div class="wizard-step active">
-                                <div class="step-number">1</div>
-                                <div class="step-label">Informations</div>
-                                <div class="step-line"></div>
+                {{-- Affichage des messages --}}
+                @if(session('success'))
+                    <div class="alert alert-success">
+                        <span class="alert-icon">✓</span>
+                        <div>{{ session('success') }}</div>
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="alert alert-danger">
+                        <span class="alert-icon">✗</span>
+                        <div>
+                            <strong>Erreurs de validation :</strong>
+                            <ul>
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                @endif
+
+                <form action="{{ route('declarations.store') }}" method="POST" id="declarationForm">
+                    @csrf
+
+                    <div class="wizard-container">
+                        <div class="wizard-header">
+                            <div class="wizard-steps">
+                                <div class="wizard-step active" data-step="1">
+                                    <div class="step-number">1</div>
+                                    <div class="step-label">Informations</div>
+                                    <div class="step-line"></div>
+                                </div>
+                                <div class="wizard-step" data-step="2">
+                                    <div class="step-number">2</div>
+                                    <div class="step-label">Données</div>
+                                    <div class="step-line"></div>
+                                </div>
+                                <div class="wizard-step" data-step="3">
+                                    <div class="step-number">3</div>
+                                    <div class="step-label">Audit</div>
+                                </div>
                             </div>
-                            <div class="wizard-step">
-                                <div class="step-number">2</div>
-                                <div class="step-label">Données</div>
-                                <div class="step-line"></div>
+                        </div>
+
+                        <div class="wizard-body">
+                            <!-- Étape 1: Informations Générales -->
+                            <div class="form-section active" id="step-1">
+                                <h2 class="section-title">📄 Informations Générales</h2>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="declaration_type">Type de Déclaration *</label>
+                                        <select name="declaration_type" id="declaration_type" required>
+                                            @foreach($declarationTypes as $value => $label)
+                                                <option value="{{ $value }}" {{ old('declaration_type') == $value ? 'selected' : '' }}>
+                                                    {{ $label }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('declaration_type')
+                                            <div class="error-message">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="fiscal_year">Année Fiscale *</label>
+                                        <select name="fiscal_year" id="fiscal_year" required>
+                                            @foreach($years as $year)
+                                                <option value="{{ $year }}" {{ old('fiscal_year', $currentYear) == $year ? 'selected' : '' }}>
+                                                    {{ $year }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('fiscal_year')
+                                            <div class="error-message">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="period">Période *</label>
+                                        <select name="period" id="period" required>
+                                            @foreach($periods as $period)
+                                                <option value="{{ $period }}" {{ old('period') == $period ? 'selected' : '' }}>
+                                                    {{ $period }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('period')
+                                            <div class="error-message">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="start_date">Date de Début *</label>
+                                        <input type="date" name="start_date" id="start_date"
+                                               value="{{ old('start_date') }}" required>
+                                        @error('start_date')
+                                            <div class="error-message">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="end_date">Date de Fin *</label>
+                                        <input type="date" name="end_date" id="end_date"
+                                               value="{{ old('end_date') }}" required>
+                                        @error('end_date')
+                                            <div class="error-message">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="notes">Notes (Optionnel)</label>
+                                    <textarea name="notes" id="notes" rows="3"
+                                              placeholder="Ajouter des notes sur cette déclaration...">{{ old('notes') }}</textarea>
+                                    @error('notes')
+                                        <div class="error-message">{{ $message }}</div>
+                                    @enderror
+                                </div>
                             </div>
-                            <div class="wizard-step">
-                                <div class="step-number">3</div>
-                                <div class="step-label">Audit</div>
+
+                            <!-- Étape 2: Données Financières -->
+                            <div class="form-section" id="step-2">
+                                <h2 class="section-title">💰 Données Financières</h2>
+
+                                <div class="form-group">
+                                    <label>Source des Données</label>
+                                    <div class="radio-group">
+                                        <div class="radio-option">
+                                            <input type="radio" id="manual" name="data_source" value="manual" checked>
+                                            <label for="manual">Saisie Manuelle</label>
+                                        </div>
+                                        <div class="radio-option">
+                                            <input type="radio" id="genuka" name="data_source" value="genuka">
+                                            <label for="genuka">Genuka API</label>
+                                        </div>
+                                        <div class="radio-option">
+                                            <input type="radio" id="excel" name="data_source" value="excel">
+                                            <label for="excel">Import Fichier Excel</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Section pour l'import Excel -->
+                                <div id="excel-import-section" style="display: none;">
+                                    <div class="form-group">
+                                        <label for="excel_file">Fichier Excel</label>
+                                        <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls,.csv">
+                                        <small>Formats acceptés : XLSX, XLS, CSV (max 10MB)</small>
+                                    </div>
+                                </div>
+
+                                <!-- Section pour la saisie manuelle -->
+                                <div id="manual-input-section">
+                                    <div class="form-group">
+                                        <label for="total_revenue">Total Recettes (FCFA)</label>
+                                        <input type="number" name="total_revenue" id="total_revenue"
+                                               value="{{ old('total_revenue') }}" step="0.01">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="total_expenses">Total Dépenses (FCFA)</label>
+                                        <input type="number" name="total_expenses" id="total_expenses"
+                                               value="{{ old('total_expenses') }}" step="0.01">
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="tax_amount">Montant de la Taxe (FCFA)</label>
+                                        <input type="number" name="tax_amount" id="tax_amount"
+                                               value="{{ old('tax_amount') }}" step="0.01" readonly>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="btn btn-secondary" id="syncBtn" style="display: none;">
+                                    <span>🔄</span>
+                                    <span>Synchroniser avec Genuka</span>
+                                </button>
+                            </div>
+
+                            <!-- Étape 3: Audit -->
+                            <div class="form-section" id="step-3">
+                                <h2 class="section-title">🔍 Audit Automatique</h2>
+
+                                <div class="alert alert-info">
+                                    <span class="alert-icon">ℹ️</span>
+                                    <div>
+                                        <strong>L'audit sera effectué automatiquement</strong><br>
+                                        <small>Après création, vous pourrez lancer l'analyse intelligente des données.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="wizard-footer">
+                            <button type="button" class="btn btn-outline" id="prevBtn" style="display: none;">← Précédent</button>
+                            <div style="display: flex; gap: 15px;">
+                                <button type="button" class="btn btn-secondary" onclick="saveDraft()">Enregistrer Brouillon</button>
+                                <button type="submit" class="btn btn-primary" id="nextBtn">Suivant →</button>
                             </div>
                         </div>
                     </div>
-
-                    <div class="wizard-body">
-                        <!-- Étape 1: Informations Générales -->
-                        <div class="form-section active">
-                            <h2 class="section-title">📄 Informations Générales</h2>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Type de Déclaration</label>
-                                    <select>
-                                        <option>DSF (Déclaration Sociale des Professionnels)</option>
-                                        <option>TVA</option>
-                                        <option>IS (Impôt sur les Sociétés)</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Année Fiscale</label>
-                                    <select>
-                                        <option>2024</option>
-                                        <option>2023</option>
-                                        <option>2022</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Période</label>
-                                    <select>
-                                        <option>Q1 (Janvier - Mars)</option>
-                                        <option>Q2 (Avril - Juin)</option>
-                                        <option>Q3 (Juillet - Septembre)</option>
-                                        <option>Q4 (Octobre - Décembre)</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Date de Début</label>
-                                    <input type="date" value="2024-01-01">
-                                </div>
-                                <div class="form-group">
-                                    <label>Date de Fin</label>
-                                    <input type="date" value="2024-03-31">
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Notes (Optionnel)</label>
-                                <textarea rows="3" placeholder="Ajouter des notes sur cette déclaration..."></textarea>
-                            </div>
-                        </div>
-
-                        <!-- Étape 2: Données Financières -->
-                        <div class="form-section">
-                            <h2 class="section-title">💰 Données Financières</h2>
-
-                            <div class="form-group">
-                                <label>Source des Données</label>
-                                <div class="radio-group">
-                                    <div class="radio-option">
-                                        <input type="radio" id="manual" name="source" value="manual">
-                                        <label for="manual">Saisie Manuelle</label>
-                                    </div>
-                                    <div class="radio-option">
-                                        <input type="radio" id="genuka" name="source" value="genuka" checked>
-                                        <label for="genuka">Genuka API</label>
-                                    </div>
-                                    <div class="radio-option">
-                                        <input type="radio" id="file" name="source" value="file">
-                                        <label for="file">Import Fichier</label>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button class="btn btn-secondary sync-btn">
-                                <span>🔄</span>
-                                <span>Synchroniser avec Genuka</span>
-                            </button>
-
-                            <div class="alert alert-success">
-                                <span class="alert-icon">✓</span>
-                                <div>
-                                    <strong>Synchronisation réussie</strong><br>
-                                    <small>150 factures et 450 ventes importées depuis Genuka API</small>
-                                </div>
-                            </div>
-
-                            <div class="summary-card">
-                                <div class="summary-row">
-                                    <span class="summary-label">Revenus Totaux</span>
-                                    <span class="summary-value">245,000.00 €</span>
-                                </div>
-                                <div class="summary-row">
-                                    <span class="summary-label">Dépenses Totales</span>
-                                    <span class="summary-value">120,000.00 €</span>
-                                </div>
-                                <div class="summary-row">
-                                    <span class="summary-label">Revenu Imposable</span>
-                                    <span class="summary-value" style="color: #10b981;">125,000.00 €</span>
-                                </div>
-                                <div class="summary-row">
-                                    <span class="summary-label">Montant de la Taxe (20%)</span>
-                                    <span class="summary-value" style="color: #667eea; font-size: 20px;">25,000.00 €</span>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Détails des Revenus</label>
-                                <textarea rows="3" placeholder="Ventilation des revenus par catégorie...">Ventes produits: 180,000 €
-Services: 45,000 €
-Autres revenus: 20,000 €</textarea>
-                            </div>
-
-                            <div class="form-group">
-                                <label>Détails des Dépenses</label>
-                                <textarea rows="3" placeholder="Ventilation des dépenses...">Salaires: 70,000 €
-Loyer: 20,000 €
-Marketing: 30,000 €</textarea>
-                            </div>
-                        </div>
-
-                        <!-- Étape 3: Audit -->
-                        <div class="form-section">
-                            <h2 class="section-title">🔍 Audit Automatique</h2>
-
-                            <div class="alert alert-success">
-                                <span class="alert-icon">✓</span>
-                                <div>
-                                    <strong>Vérification terminée</strong><br>
-                                    <small>15 contrôles réussis - Aucune erreur critique détectée</small>
-                                </div>
-                            </div>
-
-                            <div class="alert alert-warning">
-                                <span class="alert-icon">⚠️</span>
-                                <div>
-                                    <strong>2 avertissements trouvés</strong><br>
-                                    <small>Veuillez examiner les points suivants avant soumission</small>
-                                </div>
-                            </div>
-
-                            <div class="audit-result warning">
-                                <div class="audit-header">
-                                    <span style="font-size: 24px;">⚠️</span>
-                                    <span class="audit-title">Seuil Dépassé - Revenu Supérieur</span>
-                                </div>
-                                <div class="audit-description">
-                                    Votre revenu est supérieur de <strong>15%</strong> par rapport à la même période de l'année précédente.<br>
-                                    <strong>2024 Q1:</strong> 245,000 € | <strong>2023 Q1:</strong> 213,000 €<br><br>
-                                    <strong>Recommandation:</strong> Préparez des justificatifs pour expliquer cette augmentation.
-                                </div>
-                            </div>
-
-                            <div class="audit-result warning">
-                                <div class="audit-header">
-                                    <span style="font-size: 24px;">⚠️</span>
-                                    <span class="audit-title">Dépense Inhabituelle Détectée</span>
-                                </div>
-                                <div class="audit-description">
-                                    La catégorie <strong>Marketing</strong> présente une dépense anormalement élevée: <strong>50,000 €</strong><br>
-                                    (Moyenne habituelle: ~20,000 €)<br><br>
-                                    <strong>Recommandation:</strong> Vérifiez et joignez les factures correspondantes.
-                                </div>
-                            </div>
-
-                            <div class="summary-card" style="margin-top: 30px;">
-                                <h3 style="margin-bottom: 15px; color: #1a202c;">📄 Résumé de la Déclaration</h3>
-                                <div class="summary-row">
-                                    <span class="summary-label">Type</span>
-                                    <span class="summary-value">DSF 2024 - Q1</span>
-                                </div>
-                                <div class="summary-row">
-                                    <span class="summary-label">Période</span>
-                                    <span class="summary-value">01/01/2024 - 31/03/2024</span>
-                                </div>
-                                <div class="summary-row">
-                                    <span class="summary-label">Revenu Imposable</span>
-                                    <span class="summary-value">125,000.00 €</span>
-                                </div>
-                                <div class="summary-row" style="background: #f0f9ff; padding: 15px; border-radius: 8px; margin-top: 10px;">
-                                    <span class="summary-label" style="color: #667eea;">Taxe à Payer</span>
-                                    <span class="summary-value" style="color: #667eea; font-size: 24px;">25,000.00 €</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="wizard-footer">
-                        <button class="btn btn-outline">← Précédent</button>
-                        <div style="display: flex; gap: 15px;">
-                            <button class="btn btn-secondary">Enregistrer Brouillon</button>
-                            <button class="btn btn-primary">Suivant →</button>
-                        </div>
-                    </div>
-                </div>
+                </form>
             </div>
         </main>
     </div>
 
-    <a href="index.html" class="back-link">← Index</a>
+    <script>
+        // Gestion du wizard
+        let currentStep = 1;
+        const totalSteps = 3;
+
+        function updateWizardDisplay() {
+            // Masquer toutes les sections
+            document.querySelectorAll('.form-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Afficher la section courante
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+
+            // Mettre à jour les boutons
+            document.getElementById('prevBtn').style.display = currentStep === 1 ? 'none' : 'block';
+
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentStep === totalSteps) {
+                nextBtn.textContent = 'Créer la Déclaration →';
+                nextBtn.type = 'submit';
+            } else {
+                nextBtn.textContent = 'Suivant →';
+                nextBtn.type = 'button';
+            }
+
+            // Mettre à jour les étapes
+            document.querySelectorAll('.wizard-step').forEach((step, index) => {
+                if (index + 1 <= currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+        }
+
+        // Bouton Suivant
+        document.getElementById('nextBtn').addEventListener('click', function() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateWizardDisplay();
+            }
+        });
+
+        // Bouton Précédent
+        document.getElementById('prevBtn').addEventListener('click', function() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateWizardDisplay();
+            }
+        });
+
+        // Gestion de la source de données
+        document.querySelectorAll('input[name="data_source"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const excelSection = document.getElementById('excel-import-section');
+                const manualSection = document.getElementById('manual-input-section');
+                const syncBtn = document.getElementById('syncBtn');
+
+                switch(this.value) {
+                    case 'excel':
+                        excelSection.style.display = 'block';
+                        manualSection.style.display = 'none';
+                        syncBtn.style.display = 'none';
+                        break;
+                    case 'genuka':
+                        excelSection.style.display = 'none';
+                        manualSection.style.display = 'none';
+                        syncBtn.style.display = 'block';
+                        break;
+                    default:
+                        excelSection.style.display = 'none';
+                        manualSection.style.display = 'block';
+                        syncBtn.style.display = 'none';
+                }
+            });
+        });
+
+        // Calcul automatique de la taxe (exemple avec 5%)
+        document.getElementById('total_revenue')?.addEventListener('input', calculateTax);
+        document.getElementById('total_expenses')?.addEventListener('input', calculateTax);
+
+        function calculateTax() {
+            const revenue = parseFloat(document.getElementById('total_revenue').value) || 0;
+            const expenses = parseFloat(document.getElementById('total_expenses').value) || 0;
+            const taxableIncome = revenue - expenses;
+
+            // Taux selon le type de déclaration (simplifié)
+            const declarationType = document.getElementById('declaration_type').value;
+            let taxRate = 0.05; // 5% par défaut
+
+            if (declarationType === 'is') taxRate = 0.30; // 30% pour IS
+            if (declarationType === 'tva') taxRate = 0.1925; // 19.25% pour TVA
+
+            const taxAmount = Math.max(0, taxableIncome * taxRate);
+            document.getElementById('tax_amount').value = taxAmount.toFixed(2);
+        }
+
+        // Sauvegarde en brouillon
+        function saveDraft() {
+            // Ajouter un champ caché pour indiquer que c'est un brouillon
+            const form = document.getElementById('declarationForm');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'save_draft';
+            input.value = '1';
+            form.appendChild(input);
+            form.submit();
+        }
+
+        // Initialisation
+        updateWizardDisplay();
+    </script>
 </body>
 </html>
