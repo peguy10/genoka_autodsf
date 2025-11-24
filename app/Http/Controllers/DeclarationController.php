@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
 class DeclarationController extends Controller
 {
     /**
@@ -82,7 +85,6 @@ class DeclarationController extends Controller
             return redirect()
                 ->route('declarations.index') // Rediriger vers la liste après création
                 ->with('success', 'Déclaration créée avec succès !');
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Erreur création déclaration', [
@@ -142,7 +144,6 @@ class DeclarationController extends Controller
             DB::commit();
 
             return back()->with('success', 'Déclaration mise à jour avec succès.');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withInput()->with('error', 'Erreur lors de la mise à jour.');
@@ -186,5 +187,105 @@ class DeclarationController extends Controller
         return redirect()
             ->route('declarations.index')
             ->with('success', 'Déclaration supprimée.');
+    }
+
+    /**
+     * Sauvegarde automatique du brouillon
+     */
+    public function autoSave(Request $request)
+    {
+        try {
+            $data = $request->validate([
+                'fiscal_year' => 'required|integer',
+                'period' => 'required|string',
+                'form_data' => 'required|array'
+            ]);
+
+            // Cherche un brouillon existant ou crée un nouveau
+            $declaration = Declaration::firstOrCreate(
+                [
+                    'user_id' => Auth::id(),
+                    'status' => Declaration::STATUS_DRAFT,
+                    'fiscal_year' => $data['fiscal_year'],
+                    'period' => $data['period']
+                ],
+                [
+                    'declaration_type' => 'dsf',
+                    'start_date' => now(),
+                    'end_date' => now(),
+                ]
+            );
+
+            // Met à jour les données JSON
+            $declaration->update([
+                'form_data' => $data['form_data'],
+                'total_revenue' => $data['form_data']['cr_ventes'] ?? 0,
+                'total_expenses' => (
+                    ($data['form_data']['cr_achats'] ?? 0) +
+                    ($data['form_data']['cr_loyers'] ?? 0) +
+                    ($data['form_data']['cr_salaires'] ?? 0)
+                )
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'declaration_id' => $declaration->id,
+                'message' => 'Brouillon sauvegardé'
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Sauvegarde auto échouée', ['error' => $e->getMessage()]);
+            return response()->json(['success' => false], 500);
+        }
+    }
+
+    /**
+     * Génère le fichier DSF Excel
+     */
+    public function generateDSF(Declaration $declaration)
+    {
+        $this->checkOwnership($declaration);
+
+        $spreadsheet = new Spreadsheet();
+
+        // PAGE DE GARDE
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('PAGE DE GARDE');
+        $sheet->setCellValue('A1', 'PAGE DE GARDE');
+        $sheet->setCellValue('A9', 'EXERCICE CLOS LE :');
+        $sheet->setCellValue('C9', $declaration->end_date->format('d/m/Y'));
+        $sheet->setCellValue('A10', 'DESIGNATION DE L\'ENTITE');
+        $sheet->setCellValue('C10', $declaration->form_data['denomination'] ?? '');
+
+        // BILAN SMT
+        $sheet2 = $spreadsheet->createSheet();
+        $sheet2->setTitle('Bilan SMT');
+        $sheet2->setCellValue('A1', 'Désignation entité');
+        $sheet2->setCellValue('B1', $declaration->form_data['denomination'] ?? '');
+        $sheet2->setCellValue('A4', 'BILAN SMT');
+        $sheet2->setCellValue('A7', 'Immobilisation(1)');
+        $sheet2->setCellValue('C7', $declaration->form_data['actif_immobilisations_n'] ?? 0);
+        $sheet2->setCellValue('F7', 'Capital');
+        $sheet2->setCellValue('H7', $declaration->form_data['passif_capital'] ?? 0);
+
+        // Plus de feuilles... (tu continues avec les 31 feuilles)
+
+        // COMPTES DE RESULTAT
+        $sheet3 = $spreadsheet->createSheet();
+        $sheet3->setTitle('COMPTES DE RESULTAT');
+        $sheet3->setCellValue('A7', 'Recettes sur ventes');
+        $sheet3->setCellValue('D7', $declaration->form_data['cr_ventes'] ?? 0);
+
+        // Header pour le téléchargement
+        $filename = 'DSF_' . ($declaration->form_data['denomination'] ?? 'Entite') . '_' . $declaration->fiscal_year . '.xlsx';
+
+        ob_start();
+        $writer = new Xlsx($spreadsheet);
+        $writer->save('php://output');
+        $content = ob_get_clean();
+
+        return response($content)
+            ->header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->header('Content-Disposition', 'attachment;filename="' . $filename . '"')
+            ->header('Cache-Control', 'max-age=0');
     }
 }

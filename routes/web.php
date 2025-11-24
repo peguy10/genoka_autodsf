@@ -42,4 +42,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/account', function () {
         return view('account.show');
     })->middleware('auth')->name('account.show');
+
+    // Route pour sauvegarde auto (à mettre DANS le groupe auth::middleware)
+    Route::post('declarations/auto-save', [DeclarationController::class, 'autoSave'])
+        ->name('declarations.autoSave');
+
+    Route::get('declarations/{declaration}/generate-dsf', [DeclarationController::class, 'generateDSF'])
+    ->name('declarations.generateDSF');
 });
