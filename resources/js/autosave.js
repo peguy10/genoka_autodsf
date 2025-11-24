@@ -8,17 +8,24 @@ function startAutoSave() {
 }
 
 function saveDraftAutomatic() {
+    // Construire les données (avec gardes si éléments manquent)
+    const fiscalEl = document.getElementById('fiscal_year');
+    const periodEl = document.getElementById('period');
     const formData = {
-        fiscal_year: document.getElementById('fiscal_year').value,
-        period: document.getElementById('period').value,
+        fiscal_year: fiscalEl ? fiscalEl.value : '',
+        period: periodEl ? periodEl.value : '',
         form_data: collectFormData()
     };
 
-    fetch('{{ route("declarations.autoSave") }}', {
+    // Utiliser l'URL et token injectés via `window.DSF` depuis la Blade
+    const url = window.DSF && window.DSF.autoSaveUrl ? window.DSF.autoSaveUrl : '/declarations/auto-save';
+    const csrf = window.DSF && window.DSF.csrfToken ? window.DSF.csrfToken : '';
+
+    fetch(url, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+            'X-CSRF-TOKEN': csrf
         },
         body: JSON.stringify(formData)
     })
@@ -66,5 +73,6 @@ document.addEventListener('DOMContentLoaded', function() {
     startAutoSave();
 
     // Sauvegarder aussi à chaque changement d'étape
-    document.getElementById('nextBtn').addEventListener('click', saveDraftAutomatic);
+    const nextBtn = document.getElementById('nextBtn');
+    if (nextBtn) nextBtn.addEventListener('click', saveDraftAutomatic);
 });

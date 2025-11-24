@@ -52,7 +52,8 @@ class Declaration extends Model
      */
     public function getFormDataAttribute($value)
     {
-        return json_decode($value, true) ?? [
+        // Construire les valeurs par défaut
+        $defaults = [
             // ==========================================
             // ÉTAPE 1 : INFORMATIONS DE L'ENTREPRISE
             // ==========================================
@@ -154,6 +155,18 @@ class Declaration extends Model
             // ==========================================
             'commentaires' => '',
         ];
+
+        // Si $value est déjà un tableau (rare), on l'utilise tel quel, sinon on décode le JSON.
+        $stored = [];
+        if (is_array($value)) {
+            $stored = $value;
+        } elseif ($value !== null && $value !== '') {
+            $decoded = json_decode($value, true);
+            if (is_array($decoded)) $stored = $decoded;
+        }
+
+        // Fusionner (stored overrides defaults) pour garantir que toutes les clés existent
+        return array_replace($defaults, $stored);
     }
 
     /**

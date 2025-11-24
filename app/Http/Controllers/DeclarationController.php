@@ -69,15 +69,30 @@ class DeclarationController extends Controller
         try {
             DB::beginTransaction();
 
+            // Supporter les données envoyées soit au top-level (ex: declaration_type)
+            // soit dans l'objet `form_data[...]` afin de ne pas casser les formulaires
+            // qui envoient tout dans `form_data`.
+            $formData = $request->input('form_data', []);
+
+            $declaration_type = $request->input('declaration_type', $formData['declaration_type'] ?? 'dsf');
+            $fiscal_year = $request->input('fiscal_year', $formData['fiscal_year'] ?? date('Y'));
+            $period = $request->input('period', $formData['period'] ?? 'Q1');
+            $start_date = $request->input('start_date', $formData['start_date'] ?? now()->toDateString());
+            // end_date may be provided as date_cloture in form_data
+            $end_date = $request->input('end_date', $formData['end_date'] ?? $formData['date_cloture'] ?? now()->toDateString());
+            $notes = $request->input('notes', $formData['comments'] ?? $formData['commentaires'] ?? '');
+
             $declaration = Declaration::create([
                 'user_id' => Auth::id(),
-                'declaration_type' => $request->declaration_type,
-                'fiscal_year' => $request->fiscal_year,
-                'period' => $request->period,
-                'start_date' => $request->start_date,
-                'end_date' => $request->end_date,
-                'notes' => $request->notes,
+                'declaration_type' => $declaration_type,
+                'fiscal_year' => $fiscal_year,
+                'period' => $period,
+                'start_date' => $start_date,
+                'end_date' => $end_date,
+                'notes' => $notes,
                 'status' => Declaration::STATUS_DRAFT, // Important : définir le statut par défaut
+                // Stocker aussi les données JSON si présentes
+                'form_data' => $formData ?: null,
             ]);
 
             DB::commit();
@@ -195,35 +210,51 @@ class DeclarationController extends Controller
     public function autoSave(Request $request)
     {
         try {
-            $data = $request->validate([
+            // Récupérer form_data d'abord (s'il est envoyé)
+            $formData = $request->input('form_data', []);
+
+            // fiscal_year et period peuvent être envoyés au top-level ou dans form_data
+            $fiscal_year = $request->input('fiscal_year', $formData['fiscal_year'] ?? null);
+            $period = $request->input('period', $formData['period'] ?? null);
+
+            // Validation légère : conserver comportement précédent mais accepter nested form_data
+            $validator = \Illuminate\Support\Facades\Validator::make([
+                'fiscal_year' => $fiscal_year,
+                'period' => $period,
+                'form_data' => $formData
+            ], [
                 'fiscal_year' => 'required|integer',
                 'period' => 'required|string',
                 'form_data' => 'required|array'
             ]);
+
+            if ($validator->fails()) {
+                return response()->json(['success' => false, 'errors' => $validator->errors()], 422);
+            }
 
             // Cherche un brouillon existant ou crée un nouveau
             $declaration = Declaration::firstOrCreate(
                 [
                     'user_id' => Auth::id(),
                     'status' => Declaration::STATUS_DRAFT,
-                    'fiscal_year' => $data['fiscal_year'],
-                    'period' => $data['period']
+                    'fiscal_year' => $fiscal_year,
+                    'period' => $period
                 ],
                 [
-                    'declaration_type' => 'dsf',
+                    'declaration_type' => $formData['declaration_type'] ?? 'dsf',
                     'start_date' => now(),
                     'end_date' => now(),
                 ]
             );
 
-            // Met à jour les données JSON
+            // Met à jour les données JSON et quelques totaux
             $declaration->update([
-                'form_data' => $data['form_data'],
-                'total_revenue' => $data['form_data']['cr_ventes'] ?? 0,
+                'form_data' => $formData,
+                'total_revenue' => $formData['cr_ventes'] ?? 0,
                 'total_expenses' => (
-                    ($data['form_data']['cr_achats'] ?? 0) +
-                    ($data['form_data']['cr_loyers'] ?? 0) +
-                    ($data['form_data']['cr_salaires'] ?? 0)
+                    ($formData['cr_achats'] ?? 0) +
+                    ($formData['cr_loyers'] ?? 0) +
+                    ($formData['cr_salaires'] ?? 0)
                 )
             ]);
 
