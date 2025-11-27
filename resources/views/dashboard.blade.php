@@ -106,7 +106,7 @@
                 <div class="section-card">
                     <div class="section-header">
                         <h2 class="section-title">Déclarations Récentes</h2>
-                        <a href="declaration-create.html" class="btn-primary">+ Nouvelle Déclaration</a>
+                        <a href="{{ route('declarations.create') }}" class="btn-primary">+ Nouvelle Déclaration</a>
                     </div>
 
                     <table>

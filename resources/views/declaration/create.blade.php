@@ -226,14 +226,16 @@
                                             <label>Immobilisations (FCFA)</label>
                                             <input type="number" name="form_data[actif_immobilisations_n]"
                                                 id="actif_immobilisations_n"
-                                                value="{{ old('form_data.actif_immobilisations_n', $dsfData->actif_immobilisations_n ?? 0) }}"
+                                                value="{{ old('form_data.actif_immobilisations_n', $dsfData->actif_immobilisations_n ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Stocks (FCFA)</label>
                                             <input type="number" name="form_data[actif_stocks_n]"
                                                 id="actif_stocks_n"
-                                                value="{{ old('form_data.actif_stocks_n', $dsfData->actif_stocks_n ?? 0) }}"
+                                                value="{{ old('form_data.actif_stocks_n', $dsfData->actif_stocks_n ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
@@ -242,14 +244,16 @@
                                             <label>Clients et débiteurs (FCFA)</label>
                                             <input type="number" name="form_data[actif_clients_n]"
                                                 id="actif_clients_n"
-                                                value="{{ old('form_data.actif_clients_n', $dsfData->actif_clients_n ?? 0) }}"
+                                                value="{{ old('form_data.actif_clients_n', $dsfData->actif_clients_n ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Caisse (FCFA)</label>
                                             <input type="number" name="form_data[actif_caisse_n]"
                                                 id="actif_caisse_n"
-                                                value="{{ old('form_data.actif_caisse_n', $dsfData->actif_caisse_n ?? 0) }}"
+                                                value="{{ old('form_data.actif_caisse_n', $dsfData->actif_caisse_n ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
@@ -258,7 +262,8 @@
                                             <label>Banque (FCFA)</label>
                                             <input type="number" name="form_data[actif_banque_n]"
                                                 id="actif_banque_n"
-                                                value="{{ old('form_data.actif_banque_n', $dsfData->actif_banque_n ?? 0) }}"
+                                                value="{{ old('form_data.actif_banque_n', $dsfData->actif_banque_n ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
@@ -268,20 +273,25 @@
                                                 value="{{ old('form_data.total_actif_n', $dsfData->total_actif_n ?? 0) }}">
                                         </div>
                                     </div>
+                                    </br>
                                     <hr>
+                                    </br>
+                                    </br>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Capital (FCFA)</label>
                                             <input type="number" name="form_data[passif_capital]"
                                                 id="passif_capital"
-                                                value="{{ old('form_data.passif_capital', $dsfData->passif_capital ?? 0) }}"
+                                                value="{{ old('form_data.passif_capital', $dsfData->passif_capital ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Emprunt (FCFA)</label>
                                             <input type="number" name="form_data[passif_emprunt]"
                                                 id="passif_emprunt"
-                                                value="{{ old('form_data.passif_emprunt', $dsfData->passif_emprunt ?? 0) }}"
+                                                value="{{ old('form_data.passif_emprunt', $dsfData->passif_emprunt ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
@@ -290,7 +300,8 @@
                                             <label>Fournisseurs (FCFA)</label>
                                             <input type="number" name="form_data[passif_fournisseurs]"
                                                 id="passif_fournisseurs"
-                                                value="{{ old('form_data.passif_fournisseurs', $dsfData->passif_fournisseurs ?? 0) }}"
+                                                value="{{ old('form_data.passif_fournisseurs', $dsfData->passif_fournisseurs ?? '') }}"
+                                                placeholder="0"
                                                 oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
@@ -308,51 +319,51 @@
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Recettes sur ventes ou prestations *</label>
-                                            <input type="number" id="cr_ventes" name="form_data[cr_ventes]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_ventes" name="form_data[cr_ventes]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Autres recettes</label>
-                                            <input type="number" id="cr_autres_recettes" name="form_data[cr_autres_recettes]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_autres_recettes" name="form_data[cr_autres_recettes]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Dépenses sur achats *</label>
-                                            <input type="number" id="cr_achats" name="form_data[cr_achats]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_achats" name="form_data[cr_achats]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Dépenses sur loyers</label>
-                                            <input type="number" id="cr_loyers" name="form_data[cr_loyers]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_loyers" name="form_data[cr_loyers]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Dépenses sur salaires *</label>
-                                            <input type="number" id="cr_salaires" name="form_data[cr_salaires]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_salaires" name="form_data[cr_salaires]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Dépenses sur impôts et taxes</label>
-                                            <input type="number" id="cr_impots" name="form_data[cr_impots]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_impots" name="form_data[cr_impots]" value="" placeholder="0"  oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Dépenses matériels et mobiliers</label>
-                                            <input type="number" id="cr_materiels" name="form_data[cr_materiels]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_materiels" name="form_data[cr_materiels]" value="" placeholder="0"  oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Dépenses matières et fournitures</label>
-                                            <input type="number" id="cr_matières" name="form_data[cr_matières]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_matières" name="form_data[cr_matières]" value="" placeholder="0"  oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Autres dépenses</label>
-                                            <input type="number" id="cr_autres_charges" name="form_data[cr_autres_charges]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_autres_charges" name="form_data[cr_autres_charges]" value="" placeholder="0"  oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Dotations amortissements</label>
-                                            <input type="number" id="cr_dotations" name="form_data[cr_dotations]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="cr_dotations" name="form_data[cr_dotations]" value="" placeholder="0"  oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
 
@@ -383,40 +394,93 @@
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Bénéfice fiscal définitif</label>
-                                            <input type="text" id="is_benefice_definitif" class="form-control calculated-field" readonly value="0">
+                                            <input type="number" id="is_benefice_definitif" class="form-control calculated-field" value="" placeholder="0" oninput="recalculerDSF()">
                                         </div>
                                         <div class="form-group">
                                             <label>Taux IS (30% par défaut)</label>
-                                            <input type="number" id="is_taux" name="form_data[is_taux]" value="30" step="0.1" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="is_taux" name="form_data[is_taux]" readonly="True" value="30" step="0.1" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label>IS brut calculé</label>
-                                            <input type="text" id="is_montant_brut" class="form-control calculated-field" readonly value="0">
-                                        </div>
-                                        <div class="form-group">
-                                            <label>Acomptes versés</label>
-                                            <input type="number" id="is_acomptes" name="form_data[is_acomptes]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <label>Impôts sur les sociétés</label>
+                                            <input type="text" id="is_montant_brut" class="form-control calculated-field" readonly="True" value="0">
                                         </div>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-group">
+                                            <label>TPRCM non retenue à la source (montant)</label>
+                                            <input type="number" id="is_tprcm_non_retn" class="form-control calculated-field" value="" placeholder="0" oninput="recalculerDSF()">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Taux (15% par défaut)</label>
+                                            <input type="number" id="is_taux_tprcm" name="form_data[is_taux_tprcm]" readonly="True" value="15" step="0.1" oninput="recalculerDSF()" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>TPRCM non retenue à la source (taxe)</label>
+                                            <input type="text" id="is_tprcm_non_retn_tax" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Surtaxe progressive due (montant)</label>
+                                            <input type="number" id="is_surtax_progress" class="form-control calculated-field" value="" placeholder="0" oninput="recalculerDSF()">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Taux (60% par défaut)</label>
+                                            <input type="number" id="is_taux_surtax_progress" name="form_data[is_taux_surtax_progress]" readonly="True" value="60" step="0.1" oninput="recalculerDSF()" class="form-control">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Surtaxe progressive due (Taxe)</label>
+                                            <input type="text" id="is_surtax_progress_tax" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Déduction de la TPRCM retenue à la source</label>
+                                            <input type="number" id="is_deduction_TPRCM" class="form-control calculated-field" value="" placeholder="0" oninput="recalculerDSF()">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Autres déductions</label>
+                                            <input type="number" id="is_autres_deduction" class="form-control calculated-field" value="" placeholder="0" oninput="recalculerDSF()">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Impôts nets dus</label>
+                                            <input type="number" id="is_impot_net_dus" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Centimes additionnels communaux (10%)</label>
+                                            <input type="number" id="is_cac" class="form-control calculated-field" readonly="True" value="">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>TOTAL DE L'IMPOT</label>
+                                            <input type="number" id="is_total_impot" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Acomptes versés</label>
+                                        <input type="number" id="is_acomptes" name="form_data[is_acomptes]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
                                             <label>Impôt Net à Payer</label>
-                                            <input type="text" id="is_net_a_payer" class="form-control calculated-field" readonly value="0">
+                                            <input type="text" id="is_net_a_payer" class="form-control calculated-field" readonly="True" value="0">
                                         </div>
                                         <div class="form-group">
                                             <label>Crédit d'Impôt</label>
-                                            <input type="text" id="is_credit_impot" class="form-control calculated-field" readonly value="0">
+                                            <input type="text" id="is_credit_impot" class="form-control calculated-field" readonly="True" value="0">
                                         </div>
                                     </div>
                                 </div>
 
                                 <!-- ÉTAPE 5 : TVA & DROITS D'ACCISES -->
                                 <div class="form-section" id="step-5">
-                                    <h2 class="section-title">🔎 TVA & Droits d'Accises</h2>
+                                    <h2 class="section-title">🔎 TAXE SUR LA VALEUR AJOUTEE - DECLARTION ANNUELLE</h2>
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Base TVA taux normal (19.25%)</label>
-                                            <input type="number" id="tva_base_normale" name="form_data[tva_base_normale]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="tva_base_normale" name="form_data[tva_base_normale]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Base TVA taux zéro (0%)</label>
@@ -440,15 +504,15 @@
                                         </div>
                                         <div class="form-group">
                                             <label>Base taxable 1</label>
-                                            <input type="number" id="accise_base_1" name="form_data[accise_base_1]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="accise_base_1" name="form_data[accise_base_1]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Taux 1 (%)</label>
-                                            <input type="number" id="accise_taux_1" name="form_data[accise_taux_1]" value="0" step="0.01" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="accise_taux_1" name="form_data[accise_taux_1]" value="" placeholder="0" step="0.01" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Montant 1</label>
-                                            <input type="text" id="accise_montant_1" class="form-control calculated-field" readonly value="0">
+                                            <input type="text" id="accise_montant_1" class="form-control calculated-field" readonly="True" value="0">
                                         </div>
                                     </div>
                                     <div class="form-row">
@@ -458,15 +522,15 @@
                                         </div>
                                         <div class="form-group">
                                             <label>Base taxable 2</label>
-                                            <input type="number" id="accise_base_2" name="form_data[accise_base_2]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="accise_base_2" name="form_data[accise_base_2]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Taux 2 (%)</label>
-                                            <input type="number" id="accise_taux_2" name="form_data[accise_taux_2]" value="0" step="0.01" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="accise_taux_2" name="form_data[accise_taux_2]" value="" placeholder="0" step="0.01" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Montant 2</label>
-                                            <input type="text" id="accise_montant_2" class="form-control calculated-field" readonly value="0">
+                                            <input type="text" id="accise_montant_2" class="form-control calculated-field" readonly="True" value="0">
                                         </div>
                                     </div>
                                     <div class="form-row">
@@ -476,21 +540,76 @@
                                         </div>
                                         <div class="form-group">
                                             <label>Base taxable 3</label>
-                                            <input type="number" id="accise_base_3" name="form_data[accise_base_3]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="accise_base_3" name="form_data[accise_base_3]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Taux 3 (%)</label>
-                                            <input type="number" id="accise_taux_3" name="form_data[accise_taux_3]" value="0" step="0.01" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="accise_taux_3" name="form_data[accise_taux_3]" value="" placeholder="0" step="0.01" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
                                             <label>Montant 3</label>
-                                            <input type="text" id="accise_montant_3" class="form-control calculated-field" readonly value="0">
+                                            <input type="text" id="accise_montant_3" class="form-control calculated-field" readonly="True" value="0">
                                         </div>
                                     </div>
                                     <div class="form-row">
                                         <div class="form-group" style="flex:1">
-                                            <label>Total Droits d'Accises</label>
-                                            <input type="text" id="total_accises" class="form-control calculated-field" readonly value="0">
+                                            <label>Total Abattement</label>
+                                            <input type="text" id="total_abattement" class="form-control calculated-field" readonly value="0">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group" style="flex:1">
+                                            <label>Base Nette Taxable produit 1</label>
+                                            <input type="number" id="is_base_nette_tax_prod1" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                        <div class="form-group" style="flex:1">
+                                            <label>Taux</label>
+                                            <input type="number" id="accise_taux_4" class="form-control calculated-field" placeholder="0" oninput="recalculerDSF()" value="">
+                                        </div>
+                                        <div class="form-group" style="flex:1">
+                                            <label>Montant des droits</label>
+                                            <input type="number" id="is_montant_droits_1" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group" style="flex:1">
+                                            <label>Base Nette Taxable produit 2</label>
+                                            <input type="number" id="is_base_nette_tax_prod2" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                        <div class="form-group" style="flex:1">
+                                            <label>Taux</label>
+                                            <input type="number" id="accise_taux_5" class="form-control calculated-field" placeholder="0" oninput="recalculerDSF()" value="">
+                                        </div>
+                                        <div class="form-group" style="flex:1">
+                                            <label>Montant des droits</label>
+                                            <input type="number" id="is_montant_droits_2" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group" style="flex:1">
+                                            <label>Base Nette Taxable produit 3</label>
+                                            <input type="number" id="is_base_nette_tax_prod3" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                        <div class="form-group" style="flex:1">
+                                            <label>Taux</label>
+                                            <input type="number" id="accise_taux_6" class="form-control calculated-field" placeholder="0" oninput="recalculerDSF()" value="">
+                                        </div>
+                                        <div class="form-group" style="flex:1">
+                                            <label>Montant des droits</label>
+                                            <input type="number" id="is_montant_droits_3" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group" style="flex:1">
+                                            <label>Total Base Nette Taxable</label>
+                                            <input type="number" id="is_total_base_nette_tax" class="form-control calculated-field" readonly="True" value="0">
+                                        </div>
+                                        <div class="form-group" style="flex:1">
+                                            <label>Montant Total des droits D'accises</label>
+                                            <input type="number" id="is_montant_total_droits" class="form-control calculated-field" readonly="True" value="0">
                                         </div>
                                     </div>
                                 </div>
@@ -500,21 +619,29 @@
                                     <h2 class="section-title">💳 Versements & Acomptes</h2>
                                     <div class="form-row">
                                         <div class="form-group">
-                                            <label>Précompte sur achats (1%)</label>
-                                            <input type="number" id="versement_precompte" name="form_data[versement_precompte]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <label>Précompte sur achats (Total)</label>
+                                            <input type="number" id="versement_precompte" name="form_data[versement_precompte]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label>Acompte IS - Principal</label>
-                                            <input type="number" id="versement_acompte_prin" name="form_data[versement_acompte_prin]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <label>Acompte IS - Principal (Total)</label>
+                                            <input type="number" id="versement_acompte_prin" name="form_data[versement_acompte_prin]" value="" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label>Acompte IS - Complémentaire</label>
-                                            <input type="number" id="versement_acompte_comp" name="form_data[versement_acompte_comp]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <label>Centimes Additionnels communaux</label>
+                                            <input type="number" id="is_ccx" name="form_data[is_ccx]" value="0" readonly="True" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label>Total Versements</label>
-                                            <input type="text" id="total_versements" class="form-control calculated-field" readonly value="0">
+                                            <label>Contribution CRTV (Total)</label>
+                                            <input type="number" id="is_crtv" name="form_data[is_crtv]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
+                                        <div class="form-group">
+                                            <label>Autres prélèvements(Total)</label>
+                                            <input type="number" id="is_autre_prelev" name="form_data[is_autre_prelev]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Total Versements</label>
+                                        <input type="text" id="total_versements" class="form-control calculated-field" readonly="True" value="0">
                                     </div>
                                 </div>
 
@@ -524,19 +651,19 @@
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label>Matériel, mobilier, cautions (montant total)</label>
-                                            <input type="number" id="note1_total" name="form_data[note1_total]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <input type="number" id="note1_total" name="form_data[note1_total]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label>Stocks totaux (Note 2)</label>
-                                            <input type="number" id="note2_total" name="form_data[note2_total]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <label>Stocks (Montant total)</label>
+                                            <input type="number" id="note2_total" name="form_data[note2_total]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label>Créances totales (Note 3)</label>
-                                            <input type="number" id="note3_creances_total" name="form_data[note3_creances_total]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <label>Créances totales (Montant total)</label>
+                                            <input type="number" id="note3_creances_total" name="form_data[note3_creances_total]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                         <div class="form-group">
-                                            <label>Dettes totales (Note 3)</label>
-                                            <input type="number" id="note3_dettes_total" name="form_data[note3_dettes_total]" value="0" oninput="recalculerDSF()" class="form-control">
+                                            <label>Dettes Fournisseurs (Montant total)</label>
+                                            <input type="number" id="note3_dettes_total" name="form_data[note3_dettes_total]" value="" placeholder="0" oninput="recalculerDSF()" class="form-control">
                                         </div>
                                     </div>
                                 </div>
@@ -695,8 +822,173 @@
         });
     </script>
 
-    <script src="{{ asset('js/declaration_calcul.js') }}"></script>
-    <script src="{{ asset('js/autosave.js') }}"></script>
+    {{-- <script src="{{ asset('js/declaration_calcul.js') }}"></script>
+    <script src="{{ asset('js/autosave.js') }}"></script> --}}
+    <!-- At the bottom of your blade file, before </body> -->
+<script>
+    function setField(id, value) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        try {
+            if ('value' in el) el.value = value;
+            else el.textContent = value;
+        } catch (e) {
+            console.warn("Impossible d'écrire sur " + id + " :", e);
+        }
+    }
+
+    function recalculerDSF() {
+        console.log('recalculerDSF called!');
+
+        try {
+            // Bilans - Total Actif (exercice N)
+            const actif_n = (
+                parseFloat(document.getElementById('actif_immobilisations_n')?.value || 0) +
+                parseFloat(document.getElementById('actif_stocks_n')?.value || 0) +
+                parseFloat(document.getElementById('actif_clients_n')?.value || 0) +
+                parseFloat(document.getElementById('actif_caisse_n')?.value || 0) +
+                parseFloat(document.getElementById('actif_banque_n')?.value || 0)
+            );
+            console.log('Calculated actif_n:', actif_n);
+            console.log('Field exists?', document.getElementById('total_actif_n'));
+
+            setField('total_actif_n', actif_n.toFixed(2));
+
+            console.log('After setField, value is:', document.getElementById('total_actif_n').value);
+
+            // Bilans - Total Passif
+            const passif = (
+                parseFloat(document.getElementById('passif_capital')?.value || 0) +
+                parseFloat(document.getElementById('passif_emprunt')?.value || 0) +
+                parseFloat(document.getElementById('passif_fournisseurs')?.value || 0)
+            );
+            setField('total_passif', passif.toFixed(2));
+
+            // COMPTE DE RESULTAT
+            const ventes = parseFloat(document.getElementById('cr_ventes')?.value || 0);
+            const autresRecettes = parseFloat(document.getElementById('cr_autres_recettes')?.value || 0);
+            const totalRecettes = ventes + autresRecettes;
+            setField('cr_total_recettes', totalRecettes.toFixed(2));
+
+
+            const achats = parseFloat(document.getElementById('cr_achats')?.value || 0);
+            const loyers = parseFloat(document.getElementById('cr_loyers')?.value || 0);
+            const salaires = parseFloat(document.getElementById('cr_salaires')?.value || 0);
+            const impots = parseFloat(document.getElementById('cr_impots')?.value || 0);
+            const materiels = parseFloat(document.getElementById('cr_materiels')?.value || 0);
+            const matieres = parseFloat(document.getElementById('cr_matières')?.value || 0);
+            const autresCharges = parseFloat(document.getElementById('cr_autres_charges')?.value || 0);
+            const totalCharges = achats + loyers + salaires + impots + materiels + matieres + autresCharges;
+
+            setField('cr_total_charges', totalCharges.toFixed(2));
+
+            const dotations = parseFloat(document.getElementById('cr_dotations')?.value || 0);
+            const resultat = totalRecettes - totalCharges - dotations;
+
+            setField('cr_resultat', resultat.toFixed(2));
+
+            // CALCULS FISCAUX
+            const beneficeFiscalDef = parseFloat(document.getElementById('is_benefice_definitif')?.value || 0);
+            const tauxIS = parseFloat(document.getElementById('is_taux')?.value || 30) / 100;
+            const tprcmNonRetn = parseFloat(document.getElementById('is_tprcm_non_retn')?.value || 0);
+            const tauxTprcm = parseFloat(document.getElementById('is_taux_tprcm')?.value || 15) / 100;
+            const surtaxeProgressive = parseFloat(document.getElementById('is_surtax_progress')?.value || 0);
+            const tauxSurtaxeProgress = parseFloat(document.getElementById('is_taux_surtax_progress')?.value || 60) / 100;
+            const deductionTprcm = parseFloat(document.getElementById('is_deduction_TPRCM')?.value || 0);
+            const autresDeduction = parseFloat(document.getElementById('is_autres_deduction')?.value || 0);
+
+            const impotSurSociete = beneficeFiscalDef * tauxIS;
+            const impotTprcmNonRetn = tprcmNonRetn * tauxTprcm;
+            const impotSurtaxeProgressive = surtaxeProgressive * tauxSurtaxeProgress;
+            setField('is_montant_brut', impotSurSociete.toFixed(2));
+            setField('is_tprcm_non_retn_tax', impotTprcmNonRetn.toFixed(2));
+            setField('is_surtax_progress_tax', impotSurtaxeProgressive.toFixed(2));
+
+            const impotNetDus = impotSurSociete + impotTprcmNonRetn + impotSurtaxeProgressive + deductionTprcm + autresDeduction;
+            const cac = impotNetDus * 10 / 100;
+            const totalImpot = impotNetDus + cac;
+            setField('is_impot_net_dus', impotNetDus.toFixed(2));
+            setField('is_cac', cac.toFixed(2));
+            setField('is_total_impot', totalImpot.toFixed(2));
+
+            const acomptes = parseFloat(document.getElementById('is_acomptes')?.value || 0);
+            const netAPayer = Math.max(0, totalImpot - acomptes);
+            const credit = totalImpot - acomptes < 0 ? Math.abs(totalImpot - acomptes) : 0;
+
+            setField('is_net_a_payer', netAPayer.toFixed(2));
+            setField('is_credit_impot', credit.toFixed(2));
+
+            // TVA
+            const baseNormale = parseFloat(document.getElementById('tva_base_normale')?.value || 0);
+            const tvaCollectee = baseNormale * 0.1925;
+            setField('tva_collectee', tvaCollectee.toFixed(2));
+
+
+            const acciseBase1 = parseFloat(document.getElementById('accise_base_1')?.value || 0);
+            const acciseTaux1 = parseFloat(document.getElementById('accise_taux_1')?.value || 0) / 100;
+            const acciseMontant1 = acciseBase1 * acciseTaux1;
+            setField('accise_montant_1', acciseMontant1.toFixed(2));
+
+            const acciseBase2 = parseFloat(document.getElementById('accise_base_2')?.value || 0);
+            const acciseTaux2 = parseFloat(document.getElementById('accise_taux_2')?.value || 0) / 100;
+            const acciseMontant2 = acciseBase2 * acciseTaux2;
+            setField('accise_montant_2', acciseMontant2.toFixed(2));
+
+            const acciseBase3 = parseFloat(document.getElementById('accise_base_3')?.value || 0);
+            const acciseTaux3 = parseFloat(document.getElementById('accise_taux_3')?.value || 0) / 100;
+            const acciseMontant3 = acciseBase3 * acciseTaux3;
+            setField('accise_montant_3', acciseMontant3.toFixed(2));
+
+            const totalAcciseMontant = acciseMontant1 + acciseMontant2 + acciseMontant3;
+            setField('total_abattement', totalAcciseMontant.toFixed(2));
+
+            const baseNettetaxProduit1 = acciseBase1 - acciseMontant1;
+            const baseNettetaxProduit2 = acciseBase2 - acciseMontant2;
+            const baseNettetaxProduit3 = acciseBase3 - acciseMontant3;
+            const totalBaseNetteTaxable = baseNettetaxProduit1 + baseNettetaxProduit2 + baseNettetaxProduit3;
+            setField('is_base_nette_tax_prod1', baseNettetaxProduit1.toFixed(2));
+            setField('is_base_nette_tax_prod2', baseNettetaxProduit2.toFixed(2));
+            setField('is_base_nette_tax_prod3', baseNettetaxProduit3.toFixed(2));
+            setField('is_total_base_nette_tax', totalBaseNetteTaxable.toFixed(2));
+
+            const acciseTaux4 = parseFloat(document.getElementById('accise_taux_4')?.value || 0) / 100;
+            const montandDesDroits1 = baseNettetaxProduit1 * acciseTaux4;
+            setField('is_montant_droits_1', montandDesDroits1.toFixed(2));
+
+            const acciseTaux5 = parseFloat(document.getElementById('accise_taux_5')?.value || 0) / 100;
+            const montandDesDroits2 = baseNettetaxProduit2 * acciseTaux5;
+            setField('is_montant_droits_2', montandDesDroits2.toFixed(2));
+
+            const acciseTaux6 = parseFloat(document.getElementById('accise_taux_6')?.value || 0) / 100;
+            const montandDesDroits3 = baseNettetaxProduit3 * acciseTaux6;
+            setField('is_montant_droits_3', montandDesDroits3.toFixed(2));
+            
+            const montantTotalDroits = montandDesDroits1 + montandDesDroits2 + montandDesDroits3;
+            setField('is_montant_total_droits', montantTotalDroits.toFixed(2));
+
+            //VERSEMENTS & ACCOMPTES
+            const precompteAchat = parseFloat(document.getElementById('versement_precompte')?.value || 0);
+            const accomptePrinc = parseFloat(document.getElementById('versement_acompte_prin')?.value || 0);
+            const cca = accomptePrinc * 10 / 100;
+             setField('is_ccx', cca.toFixed(2));
+            const contributionCrtv = parseFloat(document.getElementById('is_crtv')?.value || 0);
+            const autrePrelev = parseFloat(document.getElementById('is_autre_prelev')?.value || 0);
+
+            const totalVersmnt = precompteAchat + accomptePrinc + cca + contributionCrtv + autrePrelev;
+             setField('total_versements', totalVersmnt.toFixed(2));
+
+            // APERÇU FINAL - utiliser setField pour écrire quel que soit le type d'élément
+            setField('recap_ca', ventes.toLocaleString() + ' FCFA');
+            setField('recap_resultat', resultat.toLocaleString() + ' FCFA');
+            setField('recap_impot', impotNetDus.toLocaleString() + ' FCFA');
+            // Harmonisation: utiliser `recap_tva` (la vue utilise cet id)
+            setField('recap_tva', tvaCollectee.toLocaleString() + ' FCFA');
+
+        } catch (e) {
+            console.error('Erreur calcul:', e);
+        }// ... your full function here
+}
+</script>
 </body>
 
 </html>
