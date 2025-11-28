@@ -22,9 +22,14 @@ Route::resource('declarations', App\Http\Controllers\DeclarationController::clas
 
 //route audit ai
 Route::resource('audit-ai', App\Http\Controllers\AuditAIController::class)->middleware('auth');
+// Route::post('/audit-ai/run', [App\Http\Controllers\AuditAIController::class, 'runAndStore'])
+//     ->middleware('auth')
+//     ->name('audit-ai.run');
+
 
 //show profile account no controller needed
 Route::get('/account', function () {
     return view('account.show');
 })->middleware('auth')->name('account.show');
 require __DIR__.'/auth.php';
+
